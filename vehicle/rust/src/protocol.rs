@@ -46,12 +46,20 @@ pub struct Telemetry {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Config {
+    pub latency_limit: u32,
+    pub no_control_message_timeout: u32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct VehicleControlMessage {
     pub controller: Option<Controller>,
     pub telemetry: Telemetry,
     pub ack_time: u64,
     pub ack_time_mac: u32,
     pub client_user_data: Option<serde_json::Value>,
+    #[serde(default)]
+    pub config: Option<Config>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

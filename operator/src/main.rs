@@ -25,7 +25,6 @@ mod protocol;
 struct SharedState {
     ack_time: u64,
     ack_time_mac: u32,
-    /// Discovered from the first controlled vehicle in the feedback.
     vehicle_name: Option<String>,
 }
 
@@ -122,18 +121,30 @@ async fn read_message(
 
         let feedback: VehicleOcpShared = serde_json::from_slice(buf.as_slice())?;
 
-        // Extract ack_time and vehicle name from the first controlled vehicle
-        if let Some((name, data)) = feedback
-            .vehicle_feedback
-            .iter()
-            .find(|(_, data)| !data.is_monitor)
         {
             let mut lock = state.lock().unwrap();
-            lock.ack_time = data.ack_time;
-            lock.ack_time_mac = data.ack_time_mac;
-            if lock.vehicle_name.is_none() {
-                println!("Discovered vehicle: {name}");
-                lock.vehicle_name = Some(name.clone());
+            let selected = lock
+                .vehicle_name
+                .as_ref()
+                .and_then(|name| feedback.vehicle_feedback.get_key_value(name))
+                .filter(|(_, data)| !data.is_monitor)
+                .or_else(|| {
+                    feedback
+                        .vehicle_feedback
+                        .iter()
+                        .find(|(_, data)| !data.is_monitor)
+                });
+
+            match selected {
+                Some((name, data)) => {
+                    if lock.vehicle_name.as_ref() != Some(name) {
+                        println!("Selected vehicle: {name}");
+                        lock.vehicle_name = Some(name.clone());
+                    }
+                    lock.ack_time = data.ack_time;
+                    lock.ack_time_mac = data.ack_time_mac;
+                }
+                None => lock.vehicle_name = None,
             }
         }
 

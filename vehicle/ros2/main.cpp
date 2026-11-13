@@ -241,6 +241,14 @@ private:
                 RCLCPP_INFO(get_logger(), "Connected to the Oden OCP ECU.");
             }
 
+            if (message.config) {
+                RCLCPP_INFO(
+                    get_logger(),
+                    "Streamer limits: latency_limit %u ms, no_control_message_timeout %u ms",
+                    message.config->latency_limit,
+                    message.config->no_control_message_timeout);
+            }
+
             {
                 std::scoped_lock lock(ackMutex);
                 acks = { message.ack_time, message.ack_time_mac };

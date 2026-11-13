@@ -91,12 +91,23 @@ inline void from_json(const json & j, Telemetry & t) {
     t.missing_cameras = j.value("missing_cameras", std::vector<std::string> {});
 }
 
+struct Config {
+    uint32_t latency_limit = 0;
+    uint32_t no_control_message_timeout = 0;
+};
+
+inline void from_json(const json & j, Config & c) {
+    j.at("latency_limit").get_to(c.latency_limit);
+    j.at("no_control_message_timeout").get_to(c.no_control_message_timeout);
+}
+
 struct VehicleControlMessage {
     std::optional<Controller> controller;
     Telemetry telemetry;
     uint64_t ack_time = 0;
     uint32_t ack_time_mac = 0;
     std::optional<json> client_user_data;
+    std::optional<Config> config;
 };
 
 inline void from_json(const json & j, VehicleControlMessage & m) {
@@ -112,6 +123,11 @@ inline void from_json(const json & j, VehicleControlMessage & m) {
     auto client_user_data = j.find("client_user_data");
     if (client_user_data != j.end() && !client_user_data->is_null()) {
         m.client_user_data = *client_user_data;
+    }
+
+    auto config = j.find("config");
+    if (config != j.end() && !config->is_null()) {
+        m.config = config->get<Config>();
     }
 }
 

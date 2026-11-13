@@ -3,9 +3,13 @@
 This client connects to the OCP TCP server in Oden Player at
 `127.0.0.1:4001`. It prints the feedback for each vehicle.
 
-The client selects the first controlled vehicle in the feedback. It does not
-select monitored vehicles. It keeps the selected vehicle until the TCP
-connection closes, so use it with one controlled vehicle only.
+The client sends data for one controlled vehicle. It keeps that vehicle while
+the feedback lists it as controlled, and otherwise selects the first
+controlled vehicle in the latest feedback. A vehicle can change name while a
+connection is set up, for example from its Remote Streamer UUID to its Fleet
+name during the first Fleet connection, so a client that keeps the first name
+it sees sends its data to no vehicle. The client does not select monitored
+vehicles.
 
 Every 10 ms, the client sends a message for the selected vehicle. The message
 contains:
@@ -43,8 +47,8 @@ libraries or private dependencies.
 
 The Player accepts one TCP client at a time. OCP accepts client data from one
 source only: TCP, WebView or a plugin. If a second source sends data, OCP
-stops all client data until the Player restarts. Do not run this client
-together with another source.
+stops all client data until the Player restarts. To make OCP ignore the other
+sources instead, set the `ocp_client_data_source` plugin parameter to `tcp`.
 
 If another application uses the port, free the port or change it. Then
 restart the Player.
