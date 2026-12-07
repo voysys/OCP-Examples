@@ -91,6 +91,7 @@ impl Default for Axes {
 pub struct ClientOcpShared {
     pub active_vehicle: Option<String>,
     pub client_user_data: HashMap<String, InputClientUserData>,
+    pub operator_broadcast_messages: HashMap<String, serde_json::Value>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

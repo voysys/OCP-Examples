@@ -21,6 +21,12 @@ contains:
 Put your own control data in `user_data`. This example shows the integration
 only. It does not control a vehicle.
 
+Each message also has an operator message for every controlled vehicle in the
+latest feedback, with an `example_uptime` value. OCP sends
+`client_user_data` to the active vehicle only, and operator messages to every
+controlled vehicle, whether or not it is active. Do not put control data in an
+operator message.
+
 ## Build and run
 
 You need a Rust toolchain that supports edition 2024. In this folder, run:

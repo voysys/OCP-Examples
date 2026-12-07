@@ -26,6 +26,7 @@ struct SharedState {
     ack_time: u64,
     ack_time_mac: u32,
     vehicle_name: Option<String>,
+    controlled_vehicles: Vec<String>,
 }
 
 #[tokio::main]
@@ -123,6 +124,12 @@ async fn read_message(
 
         {
             let mut lock = state.lock().unwrap();
+            lock.controlled_vehicles = feedback
+                .vehicle_feedback
+                .iter()
+                .filter(|(_, data)| !data.is_monitor)
+                .map(|(name, _)| name.clone())
+                .collect();
             let selected = lock
                 .vehicle_name
                 .as_ref()
@@ -180,9 +187,23 @@ async fn write_message(
                 );
             }
 
+            let operator_broadcast_messages = lock
+                .controlled_vehicles
+                .iter()
+                .map(|name| {
+                    (
+                        name.clone(),
+                        serde_json::json!({
+                            "example_uptime": start.elapsed().as_secs(),
+                        }),
+                    )
+                })
+                .collect();
+
             ClientOcpShared {
                 active_vehicle,
                 client_user_data,
+                operator_broadcast_messages,
             }
         };
 

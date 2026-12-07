@@ -107,6 +107,7 @@ struct VehicleControlMessage {
     uint64_t ack_time = 0;
     uint32_t ack_time_mac = 0;
     std::optional<json> client_user_data;
+    std::optional<json> operator_message;
     std::optional<Config> config;
 };
 
@@ -123,6 +124,11 @@ inline void from_json(const json & j, VehicleControlMessage & m) {
     auto client_user_data = j.find("client_user_data");
     if (client_user_data != j.end() && !client_user_data->is_null()) {
         m.client_user_data = *client_user_data;
+    }
+
+    auto operator_message = j.find("operator_message");
+    if (operator_message != j.end() && !operator_message->is_null()) {
+        m.operator_message = *operator_message;
     }
 
     auto config = j.find("config");

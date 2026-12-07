@@ -59,6 +59,8 @@ pub struct VehicleControlMessage {
     pub ack_time_mac: u32,
     pub client_user_data: Option<serde_json::Value>,
     #[serde(default)]
+    pub operator_message: Option<serde_json::Value>,
+    #[serde(default)]
     pub config: Option<Config>,
 }
 
