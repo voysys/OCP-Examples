@@ -1,0 +1,5 @@
+*                               @voysys/Voysys
+
+.github/workflows/security*     @voysys/security
+CODEOWNERS                      @voysys/security
+SEC-*                           @voysys/security
